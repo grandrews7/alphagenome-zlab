@@ -1,0 +1,3 @@
+.alphagenome_env
+*.env
+__pycache__/
