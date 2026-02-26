@@ -10,11 +10,15 @@ AlphaGenome is a unified DNA sequence model from Google DeepMind that predicts f
 
 ```
 alphagenome-zlab/
-├── Dockerfile                        # Container definition
-├── scripts/
-│   └── test_variant_prediction.py    # Smoke test: variant effect on RNA-seq
+├── src/
+│   ├── alphagenome_zlab
+    │   └── __init__.py     # Smoke test: variant effect on RNA-seq
 ├── img/
-│   └── test.png                      # Sample output from smoke test
+│   └── test.png            # Sample output from smoke test
+├── pyproject.toml          # Package definition
+├── uv.lock
+├── .python-version
+├── .gitignore
 └── README.md
 ```
 
@@ -30,11 +34,21 @@ Variant effect prediction for `chr22:36,201,698 A>C` on RNA-seq signal in colon 
 
 ## Setup
 
-### 1. Prerequisites
+### Prerequisites
 
-- Docker (for building the image)
-- Singularity/Apptainer (for running on HPC)
 - A HuggingFace account with access to the AlphaGenome model weights
+- [uv](https://docs.astral.sh/uv/getting-started/installation/)
+
+### 1. Install the alphagneome-zlab package
+
+Since this is a  python package, you can install it how you normally would any other source python package. However, we recommend using `uv venv` for the best experience.
+
+```bash
+mkdir -p ~/alphagenome-zlab-demo
+cd ~/alphagenome-zlab-demo
+uv venv
+uv pip install "git+https://github.com/grandrews7/alphagenome-zlab@main"
+```
 
 ### 2. Get HuggingFace access
 
@@ -48,26 +62,12 @@ Two separate steps are required:
 
 ```bash
 echo 'export HUGGING_FACE_HUB_TOKEN=hf_yourtoken' > ~/.alphagenome_env
-echo 'export HF_HOME=/zata/zippy/shared/hf_cache'  >> ~/.alphagenome_env
+echo 'export HF_HOME=/zata/zippy/$USER/hf_cache'  >> ~/.alphagenome_env
 chmod 600 ~/.alphagenome_env
-source ~/.alphagenome_env
 ```
 
 > **Note:** Never commit your token to this repository. `.env` files are in `.gitignore`.
 > Once the weights are downloaded to the shared `HF_HOME` cache, the token is no longer needed for day-to-day use.
-
-### 4. Build the Docker image
-
-```bash
-docker build -t andrewsg/alphagenome .
-```
-
-### 5. Convert to Singularity
-
-```bash
-singularity build /zata/zippy/andrewsg/bin/alphagenome.sif \
-    docker-daemon://andrewsg/alphagenome:latest
-```
 
 ---
 
@@ -78,14 +78,11 @@ singularity build /zata/zippy/andrewsg/bin/alphagenome.sif \
 Runs a full variant effect prediction on a canonical chr22 locus and saves a plot:
 
 ```bash
+cd ~/alphagenome-zlab-demo
 source ~/.alphagenome_env
-
-singularity exec --nv \
-    --env HUGGING_FACE_HUB_TOKEN=$HUGGING_FACE_HUB_TOKEN \
-    --env HF_HOME=$HF_HOME \
-    -B /data/:/data/ -B /zata/:/zata/ \
-    /zata/zippy/andrewsg/bin/alphagenome.sif \
-    python scripts/test_variant_prediction.py -o img/test.png
+srun -p gpuh200 --gres=gpu:1 --pty /bin/bash
+source .venv/bin/activate
+alphagenome-zlab -o img/test.png 
 ```
 
 Expected output:
@@ -122,20 +119,6 @@ Expected output:
 | `--folds` | `all_folds` | Model fold(s) to load (`all_folds`, `fold1`–`fold5`) |
 | `--cache-dir` | `$HF_HOME` | HuggingFace weights cache directory |
 | `--dpi` | `150` | Output figure DPI |
-
----
-
-## Using the shared weight cache
-
-After the first run downloads the weights, teammates can skip the token entirely:
-
-```bash
-singularity exec --nv \
-    --env HF_HOME=/zata/zippy/shared/hf_cache \
-    -B /data/:/data/ -B /zata/:/zata/ \
-    /zata/zippy/andrewsg/bin/alphagenome.sif \
-    python scripts/test_variant_prediction.py
-```
 
 ---
 

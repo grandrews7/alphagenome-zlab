@@ -1,27 +1,3 @@
-"""
-test_variant_prediction.py
-──────────────────────────
-Smoke-test for AlphaGenome variant-effect prediction on a known chr22 locus.
-
-Usage
------
-# Basic (saves plot to current directory):
-    python test_variant_prediction.py
-
-# Specify an output path:
-    python test_variant_prediction.py --output /path/to/my_plot.png
-
-# Use a specific model fold (default: all_folds):
-    python test_variant_prediction.py --folds fold1
-
-# Override the default HuggingFace cache dir:
-    python test_variant_prediction.py --cache-dir /scratch/$USER/hf_cache
-
-Inside Singularity on the HPC:
-    singularity exec --nv alphagenome.sif \
-        python test_variant_prediction.py --output results/test_plot.png
-"""
-
 import argparse
 import os
 import sys
@@ -33,6 +9,30 @@ import matplotlib
 matplotlib.use("Agg")  # Non-interactive backend — safe on HPC/headless nodes
 import matplotlib.pyplot as plt
 
+os.environ.setdefault("JAX_PLATFORM_NAME", "gpu")
+os.environ.setdefault("XLA_PYTHON_CLIENT_MEM_FRACTION", "0.90")
+os.environ.setdefault("TF_FORCE_GPU_ALLOW_GROWTH", "true")
+
+"""
+test_variant_prediction.py
+──────────────────────────
+Smoke-test for AlphaGenome variant-effect prediction on a known chr22 locus.
+
+Usage
+-----
+# Basic (saves plot to current directory):
+    alphagenome-zlab
+
+# Specify an output path:
+    alphagenome-zlab --output /path/to/my_plot.png
+
+# Use a specific model fold (default: all_folds):
+    alphagenome-zlab --folds fold1
+
+# Override the default HuggingFace cache dir:
+    alphagenome-zlab --cache-dir /scratch/$USER/hf_cache
+
+"""
 
 # ── Argument parsing ──────────────────────────────────────────────────────────
 

@@ -1,0 +1,41 @@
+[project]
+name = "alphagenome-zlab"
+version = "0.1.0"
+description = "Sample inference, prediction, and visualization scripts for running [AlphaGenome](https://github.com/google-deepmind/alphagenome_research) on the Z-lab HPC cluster (NVIDIA H200)."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "aiohttp>=3.13.3",
+    "alphagenome>=0.6.0",
+    "alphagenome-research",
+    "h5py>=3.15.1",
+    "huggingface-hub>=1.4.1",
+    "ipykernel>=7.2.0",
+    "jax-cuda12-plugin[with-cuda]>=0.9.0.1",
+    "jax[cuda12-pip]>=0.9.0.1",
+    "jupyterlab>=4.5.5",
+    "matplotlib>=3.10.8",
+    "numpy>=2.4.2",
+    "pandas>=3.0.1",
+    "polars>=1.38.1",
+    "pyarrow>=23.0.1",
+    "pybedtools>=0.12.0",
+    "pybigwig>=0.3.25",
+    "pyfaidx>=0.9.0.3",
+    "pyranges>=0.1.4",
+    "requests>=2.32.5",
+    "scikit-learn>=1.8.0",
+    "scipy>=1.17.1",
+    "seaborn>=0.13.2",
+    "tqdm>=4.67.3",
+]
+
+[project.scripts]
+alphagenome-zlab = "alphagenome_zlab:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.uv.sources]
+alphagenome-research = { git = "https://github.com/google-deepmind/alphagenome_research.git" }
