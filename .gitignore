@@ -1,3 +1,23 @@
-.alphagenome_env
-*.env
+# Results — large data files
+results/
+*.tsv
+*.png
+*.pdf
+
+# Python
 __pycache__/
+*.pyc
+*.pyo
+.ipynb_checkpoints/
+scripts/.ipynb_checkpoints/
+
+# Singularity / HPC
+*.sif
+*.log
+*.err
+*.out
+slurm-*.out
+
+# Environment
+.env
+.alphagenome_env
